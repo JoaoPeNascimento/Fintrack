@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import ShareInviteModal from '@/components/ShareInviteModal';
 import { getCurrentSession } from '@/lib/backend';
+import { requireAcceptedTerms } from '@/lib/terms-gate';
 import { getShareInvite } from '@/actions/share';
 
 export default async function ShareInvitePage({ params }: { params: Promise<{ token: string }> }) {
@@ -13,6 +14,8 @@ export default async function ShareInvitePage({ params }: { params: Promise<{ to
     // Depois do login o usuário volta para este mesmo link e vê o modal de confirmação.
     redirect(`/api/auth/signin?callbackUrl=${encodeURIComponent(`/share/${token}`)}`);
   }
+  // Quem chega por um convite e ainda não tem conta aceita os termos e depois volta para o convite.
+  await requireAcceptedTerms(`/share/${token}`);
 
   const invite = await getShareInvite(token);
 

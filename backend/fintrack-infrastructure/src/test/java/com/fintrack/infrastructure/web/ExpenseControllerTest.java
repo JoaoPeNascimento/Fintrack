@@ -12,6 +12,7 @@ import com.fintrack.domain.expense.ExpenseDetails;
 import com.fintrack.domain.expense.PaymentMethod;
 import com.fintrack.domain.shared.NotFoundException;
 import com.fintrack.domain.shared.ValidationException;
+import com.fintrack.domain.terms.TermsOfUse;
 import com.fintrack.domain.user.User;
 import com.fintrack.infrastructure.security.SecurityConfig;
 import com.fintrack.infrastructure.web.expense.ExpenseController;
@@ -28,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -36,6 +38,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -78,7 +81,20 @@ class ExpenseControllerTest {
     @BeforeEach
     void setUp() {
         when(syncAuthenticatedUser.execute(eq("joao@example.com"), any(), any()))
-                .thenReturn(new User(USER_ID, "joao@example.com", "João", null, "google"));
+                .thenReturn(new User(USER_ID, "joao@example.com", "João", null, "google",
+                        TermsOfUse.CURRENT_VERSION, Instant.parse("2026-11-24T12:00:00Z")));
+    }
+
+    @Test
+    void blocksUsersWhoHaveNotAcceptedTheCurrentTerms() throws Exception {
+        when(syncAuthenticatedUser.execute(eq("novo@example.com"), any(), any()))
+                .thenReturn(new User("65f000000000000000000009", "novo@example.com", "Novo", null, "google",
+                        "versao-antiga", Instant.parse("2025-01-01T00:00:00Z")));
+
+        mvc.perform(get("/api/v1/expenses/active").with(jwt().jwt(j -> j.subject("novo@example.com"))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TERMS_NOT_ACCEPTED"));
+        verify(listActiveExpenses, never()).execute(anyString());
     }
 
     @Test

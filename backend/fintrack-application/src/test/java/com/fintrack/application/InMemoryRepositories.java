@@ -8,10 +8,13 @@ import com.fintrack.domain.expense.MonthlyTotal;
 import com.fintrack.domain.share.ExpenseShare;
 import com.fintrack.domain.share.ExpenseShareRepository;
 import com.fintrack.domain.share.ShareMember;
+import com.fintrack.domain.terms.TermsAcceptance;
+import com.fintrack.domain.terms.TermsAcceptanceRepository;
 import com.fintrack.domain.user.User;
 import com.fintrack.domain.user.UserRepository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -88,7 +91,8 @@ public final class InMemoryRepositories {
         @Override
         public User save(User user) {
             String id = user.id() != null ? user.id() : UUID.randomUUID().toString();
-            User saved = new User(id, user.email(), user.name(), user.image(), user.provider());
+            User saved = new User(id, user.email(), user.name(), user.image(), user.provider(),
+                    user.acceptedTermsVersion(), user.termsAcceptedAt());
             store.put(id, saved);
             return saved;
         }
@@ -96,6 +100,36 @@ public final class InMemoryRepositories {
         @Override
         public User findOrRegister(User candidate) {
             return findByEmail(candidate.email()).orElseGet(() -> save(candidate));
+        }
+
+        @Override
+        public void markTermsAccepted(String userId, String termsVersion, Instant acceptedAt) {
+            store.computeIfPresent(userId, (id, u) -> new User(id, u.email(), u.name(), u.image(), u.provider(),
+                    termsVersion, acceptedAt));
+        }
+
+        public Optional<User> findById(String id) {
+            return Optional.ofNullable(store.get(id));
+        }
+    }
+
+    public static class TermsAcceptances implements TermsAcceptanceRepository {
+
+        private final List<TermsAcceptance> store = new ArrayList<>();
+
+        @Override
+        public TermsAcceptance save(TermsAcceptance a) {
+            TermsAcceptance saved = new TermsAcceptance(UUID.randomUUID().toString(), a.userId(), a.termsVersion(),
+                    a.acceptedAt(), a.ipAddress(), a.userAgent());
+            store.add(saved);
+            return saved;
+        }
+
+        @Override
+        public List<TermsAcceptance> findAllByUser(String userId) {
+            return store.stream().filter(a -> a.userId().equals(userId))
+                    .sorted(Comparator.comparing(TermsAcceptance::acceptedAt).reversed())
+                    .toList();
         }
     }
 

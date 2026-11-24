@@ -429,7 +429,7 @@ const FAQ = [
   },
   {
     q: 'Outras pessoas podem ver meus dados?',
-    a: 'Não. Toda leitura e escrita é restrita ao usuário autenticado: cada conta enxerga apenas os próprios gastos, cartões e despesas.',
+    a: 'Só se você quiser. Toda leitura e escrita é restrita ao usuário autenticado; outras pessoas só acessam seus gastos se você ativar o compartilhamento e enviar o link a elas — e você pode remover esse acesso quando quiser.',
   },
 ];
 
@@ -521,7 +521,13 @@ export default function LandingPage() {
               </a>
             </div>
 
-            <ul className="flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 mt-8 text-sm text-muted">
+            <p className="text-xs text-muted mt-4 max-w-md">
+              Ao entrar, você será convidado a aceitar os{' '}
+              <a href="/termos" className="underline underline-offset-2 hover:text-fg">Termos de Uso</a> e a{' '}
+              <a href="/termos#privacidade" className="underline underline-offset-2 hover:text-fg">Política de Privacidade</a>.
+            </p>
+
+            <ul className="flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 mt-6 text-sm text-muted">
               {['Sem cartão de crédito', 'Sem anúncios', 'Modo escuro'].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <StrokeIcon d={ICONS.check} className="w-4 h-4 text-accent" />
@@ -743,9 +749,15 @@ export default function LandingPage() {
           </nav>
         </div>
         <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-line text-center md:text-left">
-          <p className="text-muted text-xs">
-            © {new Date().getFullYear()} Fintrack. Suas finanças, organizadas.
-          </p>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+            <p className="text-muted text-xs">
+              © {new Date().getFullYear()} Fintrack. Suas finanças, organizadas.
+            </p>
+            <div className="flex gap-4 text-xs">
+              <a href="/termos" className="text-muted hover:text-fg transition-colors">Termos de Uso</a>
+              <a href="/termos#privacidade" className="text-muted hover:text-fg transition-colors">Política de Privacidade</a>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

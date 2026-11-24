@@ -20,6 +20,7 @@ import com.fintrack.domain.share.ShareAction;
 import com.fintrack.domain.share.SharePermission;
 import com.fintrack.domain.shared.ForbiddenException;
 import com.fintrack.domain.shared.NotFoundException;
+import com.fintrack.domain.terms.TermsOfUse;
 import com.fintrack.domain.user.User;
 import com.fintrack.infrastructure.security.SecurityConfig;
 import com.fintrack.infrastructure.web.share.SharedSpaceController;
@@ -35,6 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -98,7 +100,8 @@ class SharedSpaceControllerTest {
     @BeforeEach
     void setUp() {
         when(syncAuthenticatedUser.execute(eq("convidado@example.com"), any(), any()))
-                .thenReturn(new User(GUEST_ID, "convidado@example.com", "Convidado", null, "google"));
+                .thenReturn(new User(GUEST_ID, "convidado@example.com", "Convidado", null, "google",
+                        TermsOfUse.CURRENT_VERSION, Instant.parse("2026-11-24T12:00:00Z")));
     }
 
     @Test

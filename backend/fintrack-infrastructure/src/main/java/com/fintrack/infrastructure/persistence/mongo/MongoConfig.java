@@ -47,6 +47,8 @@ public class MongoConfig {
         ensureRequiredIndex(ExpenseShareDocument.COLLECTION, new Index().on("ownerId", Sort.Direction.ASC).unique());
         ensureRequiredIndex(ExpenseShareDocument.COLLECTION, new Index().on("token", Sort.Direction.ASC).unique());
         ensureIndex(ExpenseShareDocument.COLLECTION, new Index().on("members.userId", Sort.Direction.ASC));
+        ensureIndex(TermsAcceptanceDocument.COLLECTION,
+                new Index().on("userId", Sort.Direction.ASC).on("acceptedAt", Sort.Direction.DESC));
     }
 
     /**

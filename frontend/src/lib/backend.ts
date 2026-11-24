@@ -11,7 +11,8 @@ const JWT_ISSUER = 'fintrack-web';
 const JWT_AUDIENCE = 'fintrack-api';
 
 export class BackendError extends Error {
-  constructor(public status: number, message: string) {
+  /** Código estável enviado pela API em alguns erros (ex.: `TERMS_NOT_ACCEPTED`). */
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
@@ -73,7 +74,7 @@ export async function callBackend<T>(
     const message =
       payload?.message ||
       (response.status === 401 ? 'Você precisa estar logado.' : 'Erro ao comunicar com o servidor.');
-    throw new BackendError(response.status, message);
+    throw new BackendError(response.status, message, payload?.code);
   }
 
   if (response.status === 204) {

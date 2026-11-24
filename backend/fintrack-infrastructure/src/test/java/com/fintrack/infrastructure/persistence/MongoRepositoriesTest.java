@@ -9,10 +9,12 @@ import com.fintrack.domain.expense.PaymentMethod;
 import com.fintrack.domain.share.ExpenseShare;
 import com.fintrack.domain.share.ShareMember;
 import com.fintrack.domain.share.SharePermission;
+import com.fintrack.domain.terms.TermsAcceptance;
 import com.fintrack.domain.user.User;
 import com.fintrack.infrastructure.persistence.mongo.MongoCardRepository;
 import com.fintrack.infrastructure.persistence.mongo.MongoExpenseShareRepository;
 import com.fintrack.infrastructure.persistence.mongo.MongoExpenseRepository;
+import com.fintrack.infrastructure.persistence.mongo.MongoTermsAcceptanceRepository;
 import com.fintrack.infrastructure.persistence.mongo.MongoUserRepository;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -61,6 +63,8 @@ class MongoRepositoriesTest {
     MongoUserRepository users;
     @Autowired
     MongoExpenseShareRepository shares;
+    @Autowired
+    MongoTermsAcceptanceRepository termsAcceptances;
 
     @BeforeEach
     void clean() {
@@ -68,6 +72,26 @@ class MongoRepositoriesTest {
         template.getCollection("gastos").drop();
         template.getCollection("cards").drop();
         template.getCollection("users").deleteMany(new Document());
+        template.getCollection("terms_acceptances").deleteMany(new Document());
+    }
+
+    @Test
+    void recordsTermsAcceptanceOnUserAndKeepsHistory() {
+        User user = users.findOrRegister(User.register("termos@x.com", "T", null));
+        assertThat(user.acceptedTermsVersion()).isNull();
+
+        Instant first = Instant.parse("2026-01-01T10:00:00Z");
+        Instant second = Instant.parse("2026-11-24T10:00:00Z");
+        termsAcceptances.save(TermsAcceptance.record(user.id(), "v1", first, "10.0.0.1", "Firefox"));
+        termsAcceptances.save(TermsAcceptance.record(user.id(), "v2", second, "10.0.0.2", "Chrome"));
+        users.markTermsAccepted(user.id(), "v2", second);
+
+        User reloaded = users.findOrRegister(User.register("termos@x.com", "T", null));
+        assertThat(reloaded.acceptedTermsVersion()).isEqualTo("v2");
+        assertThat(reloaded.termsAcceptedAt()).isEqualTo(second);
+        assertThat(termsAcceptances.findAllByUser(user.id()))
+                .extracting(TermsAcceptance::termsVersion, TermsAcceptance::ipAddress)
+                .containsExactly(tuple("v2", "10.0.0.2"), tuple("v1", "10.0.0.1"));
     }
 
     private void insertLegacyExpense(String name, double value, String isoDate, int installments) {
