@@ -31,6 +31,12 @@ A regra de dependência é garantida pelos módulos Maven e verificada por teste
 ### Autenticação
 O servidor Next.js assina, a cada chamada, um JWT HS256 de 5 minutos (`sub` = e-mail, `iss` = `fintrack-web`, `aud` = `fintrack-api`) com o segredo compartilhado `BACKEND_JWT_SECRET`. O backend valida esse token como OAuth2 Resource Server e cadastra o usuário no primeiro acesso. O token nunca chega ao navegador, e o backend deve ficar acessível apenas pela rede privada.
 
+### Termos de Uso e Política de Privacidade
+- Texto em `frontend/src/lib/legal.ts`, exibido publicamente em `/termos`.
+- No primeiro login (quando a conta é criada) e a cada nova versão, o usuário é levado a `/termos/aceite`. Até aceitar, toda rota que usa `@CurrentUser` responde `403 { "code": "TERMS_NOT_ACCEPTED" }`; `GET /api/v1/me` (situação) e `POST /api/v1/me/terms` (aceite) continuam liberadas.
+- Cada aceite é gravado em `terms_acceptances` (versão, data, IP e navegador, somente inclusão) e a última versão aceita fica no usuário.
+- **Para publicar uma nova versão:** altere o texto, atualize `TERMS_VERSION` em `legal.ts` **e** `TermsOfUse.CURRENT_VERSION` no backend para o mesmo valor.
+
 ## Variáveis de ambiente
 
 | Variável | Onde | Descrição |
@@ -40,6 +46,7 @@ O servidor Next.js assina, a cada chamada, um JWT HS256 de 5 minutos (`sub` = e-
 | `BACKEND_JWT_SECRET` | front **e** backend | segredo compartilhado, mín. 32 caracteres (`openssl rand -base64 48`) |
 | `MONGODB_URI` | backend | conexão MongoDB, incluindo o nome do banco |
 | `APP_TIMEZONE` | backend | fuso para "hoje"/"mês corrente" (padrão `America/Sao_Paulo`) |
+| `LEGAL_CONTACT_EMAIL` | front | e-mail de contato/encarregado exibido em `/termos` (pedidos LGPD) |
 
 ## Rodando localmente
 

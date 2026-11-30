@@ -3,6 +3,7 @@ package com.fintrack.infrastructure.web;
 import com.fintrack.domain.shared.ForbiddenException;
 import com.fintrack.domain.shared.NotFoundException;
 import com.fintrack.domain.shared.ValidationException;
+import com.fintrack.domain.terms.TermsNotAcceptedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -16,6 +17,16 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 public class ApiExceptionHandler {
 
     public record ErrorResponse(String message) {
+    }
+
+    /** Erro com um código estável, para o front-end reagir sem depender do texto da mensagem. */
+    public record CodedErrorResponse(String message, String code) {
+    }
+
+    @ExceptionHandler(TermsNotAcceptedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    CodedErrorResponse termsNotAccepted(TermsNotAcceptedException e) {
+        return new CodedErrorResponse(e.getMessage(), TermsNotAcceptedException.CODE);
     }
 
     @ExceptionHandler(NotFoundException.class)

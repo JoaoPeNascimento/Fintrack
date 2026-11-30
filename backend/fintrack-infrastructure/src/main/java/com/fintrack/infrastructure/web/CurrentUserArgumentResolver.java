@@ -1,6 +1,8 @@
 package com.fintrack.infrastructure.web;
 
 import com.fintrack.application.user.SyncAuthenticatedUser;
+import com.fintrack.domain.terms.TermsNotAcceptedException;
+import com.fintrack.domain.terms.TermsOfUse;
 import com.fintrack.domain.user.User;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -29,6 +31,8 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
     /**
      * e-mail -> id do usuário; evita uma consulta ao banco por requisição. Limitado e com expiração,
      * para que um usuário removido/recriado volte a ser resolvido no banco em no máximo {@link #CACHE_TTL}.
+     * Só entram no cache usuários que já aceitaram os termos vigentes; os demais são consultados a cada
+     * requisição, de modo que o aceite passa a valer imediatamente.
      */
     private final Cache<String, String> userIds;
 
@@ -63,6 +67,8 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
     /**
      * A consulta ao banco roda fora de qualquer lock do cache: requisições concorrentes do mesmo
      * e-mail podem sincronizar em paralelo, o que é seguro porque o cadastro é um upsert atômico.
+     *
+     * @throws TermsNotAcceptedException se o usuário ainda não aceitou a versão vigente dos termos
      */
     String resolveUserId(Jwt jwt) {
         String email = jwt.getSubject();
@@ -70,9 +76,12 @@ public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolve
         if (cached != null) {
             return cached;
         }
-        String id = sync(jwt).id();
-        userIds.put(email, id);
-        return id;
+        User user = sync(jwt);
+        if (!user.hasAccepted(TermsOfUse.CURRENT_VERSION)) {
+            throw new TermsNotAcceptedException();
+        }
+        userIds.put(email, user.id());
+        return user.id();
     }
 
     User sync(Jwt jwt) {

@@ -7,6 +7,7 @@ import java.time.Instant;
 
 @Document(UserDocument.COLLECTION)
 public record UserDocument(@Id String id, String email, String name, String image, String provider,
+                           String acceptedTermsVersion, Instant termsAcceptedAt,
                            Instant createdAt, Instant updatedAt) {
 
     public static final String COLLECTION = "users";

@@ -2,6 +2,7 @@ import DashboardClient from '@/components/DashboardClient';
 import AppHeader from '@/components/AppHeader';
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/backend';
+import { requireAcceptedTerms } from '@/lib/terms-gate';
 import { getUserGastos } from '@/actions/gasto';
 import { getUserCards } from '@/actions/card';
 import { getUserDespesasFixas } from '@/actions/despesaFixa';
@@ -12,6 +13,7 @@ export default async function DashboardPage() {
   if (!session) {
     redirect('/');
   }
+  await requireAcceptedTerms('/dashboard');
 
   // Chamadas independentes ao backend: em paralelo, não em sequência.
   const [gastosData, cardsData, despesasFixasData] = await Promise.all([

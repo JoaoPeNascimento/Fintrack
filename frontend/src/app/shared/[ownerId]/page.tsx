@@ -6,6 +6,7 @@ import DashboardClient from '@/components/DashboardClient';
 import DespesaFixaManager from '@/components/DespesaFixaManager';
 import UserAvatar from '@/components/UserAvatar';
 import { getCurrentSession } from '@/lib/backend';
+import { requireAcceptedTerms } from '@/lib/terms-gate';
 import { capabilities, displayName, permissionLabel } from '@/lib/share';
 import { getSharedSpace } from '@/actions/share';
 import { getUserGastos } from '@/actions/gasto';
@@ -20,6 +21,7 @@ export default async function SharedDashboardPage({ params }: { params: Promise<
   if (!session) {
     redirect('/');
   }
+  await requireAcceptedTerms(`/shared/${ownerId}`);
 
   // Chamadas independentes ao backend: em paralelo. Todas verificam o acesso do convidado no servidor.
   const [space, gastosData, cardsData, despesasFixasData] = await Promise.all([

@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/backend';
+import { requireAcceptedTerms } from '@/lib/terms-gate';
+import TermsSummaryCard from '@/components/TermsSummaryCard';
 import { getMonthlyExpenseSummary } from '@/actions/gasto';
 import { getUserCards } from '@/actions/card';
 import ProfileMonthlyHistory from '@/components/ProfileMonthlyHistory';
@@ -17,6 +19,7 @@ export default async function ProfilePage() {
   if (!session) {
     redirect('/');
   }
+  const terms = await requireAcceptedTerms('/profile');
 
   // Chamadas independentes ao backend: em paralelo, não em sequência.
   const [historyData, cardsData, despesasFixasData, myShareData, sharedWithMeData] = await Promise.all([
@@ -76,6 +79,9 @@ export default async function ProfilePage() {
 
         {/* Fixed Expenses Management Section */}
         <DespesaFixaManager initialDespesas={despesasFixas} />
+
+        {/* Termos de uso e privacidade */}
+        <TermsSummaryCard terms={terms} />
 
         {/* Monthly History Section */}
         <section className="card p-5 sm:p-6">

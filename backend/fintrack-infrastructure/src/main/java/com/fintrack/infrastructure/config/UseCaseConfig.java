@@ -18,12 +18,14 @@ import com.fintrack.application.share.ManageShare;
 import com.fintrack.application.share.ShareAccess;
 import com.fintrack.application.share.ShareInvites;
 import com.fintrack.application.share.SharedWithMe;
+import com.fintrack.application.terms.AcceptTerms;
 import com.fintrack.application.user.SyncAuthenticatedUser;
 import com.fintrack.domain.share.ExpenseShareRepository;
 import com.fintrack.domain.share.ShareTokenGenerator;
 import com.fintrack.domain.card.CardRepository;
 import com.fintrack.domain.expense.ExpenseRepository;
 import com.fintrack.domain.fixedexpense.FixedExpenseRepository;
+import com.fintrack.domain.terms.TermsAcceptanceRepository;
 import com.fintrack.domain.user.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,6 +45,11 @@ public class UseCaseConfig {
     @Bean
     SyncAuthenticatedUser syncAuthenticatedUser(UserRepository users) {
         return new SyncAuthenticatedUser(users);
+    }
+
+    @Bean
+    AcceptTerms acceptTerms(UserRepository users, TermsAcceptanceRepository acceptances, Clock clock) {
+        return new AcceptTerms(users, acceptances, clock);
     }
 
     @Bean
