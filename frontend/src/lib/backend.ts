@@ -70,6 +70,17 @@ export async function callBackend<T>(
   });
 
   if (!response.ok) {
+    // TEMP (diagnóstico de deploy): remover depois que o login em produção funcionar.
+    if (response.status === 401) {
+      const secret = process.env.BACKEND_JWT_SECRET ?? '';
+      const { createHash } = await import('node:crypto');
+      console.error('[backend-401]', {
+        url: `${BACKEND_URL}/api/v1${path}`,
+        secretLength: secret.length,
+        secretSha256Prefix: createHash('sha256').update(secret).digest('hex').slice(0, 12),
+        wwwAuthenticate: response.headers.get('www-authenticate'),
+      });
+    }
     const payload = await response.json().catch(() => null);
     const message =
       payload?.message ||
