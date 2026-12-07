@@ -85,7 +85,7 @@ export default function DashboardClient({ gastos, cards, despesasFixas = [], own
   const monthLabel = useMemo(() => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date()), []);
 
   return (
-    <div className="flex flex-col gap-6 w-full pb-24 sm:pb-0 relative">
+    <div className="flex flex-col gap-6 w-full min-w-0 pb-24 sm:pb-0 relative">
       <GastoModal 
         isOpen={isModalOpen} 
         onClose={handleCloseModal}
@@ -185,7 +185,7 @@ export default function DashboardClient({ gastos, cards, despesasFixas = [], own
       {canCreateExpense && (
         <button
           onClick={handleOpenNew}
-          className="sm:hidden fixed bottom-5 right-5 z-40 btn btn-accent rounded-full h-14 px-5 shadow-lg"
+          className="sm:hidden fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-40 btn btn-accent rounded-full h-14 px-5 shadow-lg"
           aria-label="Adicionar nova despesa"
         >
           <PlusIcon className="w-5 h-5" />
@@ -255,8 +255,8 @@ function AccordionSection({ title, subtitle, total, dotClass, isOpen, onToggle, 
         </div>
       </button>
 
-      <div className={`grid transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-        <div className="overflow-hidden">
+      <div className={`grid grid-cols-[minmax(0,1fr)] transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+        <div className="overflow-hidden min-w-0">
           <div className="border-t border-line">
             {children}
           </div>
