@@ -49,8 +49,10 @@ const ExpenseTable = ({ gastos, onEdit, onViewClick, canDelete = true, ownerId }
 
   const th = 'py-3 px-4 eyebrow font-medium whitespace-nowrap';
 
+  // `relative` torna o wrapper o containing block do `.sr-only` (position: absolute) do cabeçalho.
+  // Sem isso o span escapa do overflow e alarga a página no mobile, empurrando o botão "Nova despesa" para fora da tela.
   return (
-    <div className="overflow-x-auto w-full">
+    <div className="relative overflow-x-auto w-full">
       <table className="w-full text-left border-collapse min-w-[640px]">
         <thead className="bg-surface-2">
           <tr>
