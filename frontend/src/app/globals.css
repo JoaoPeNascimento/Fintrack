@@ -197,6 +197,10 @@ body {
 
 html { scroll-behavior: smooth; }
 
+/* Evita que conteúdo largo (ex.: tabelas) amplie a página no mobile e empurre elementos fixed para fora da tela.
+   `clip` (diferente de `hidden`) não cria contêiner de rolagem, então position: sticky continua funcionando. */
+html, body { overflow-x: clip; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scroll-reveal { opacity: 1; transform: none; transition: none; }
